@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아침 출근 보고</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181c,#eef0f3);--mut:light-dark(#5b636e,#9aa3ae);--line:light-dark(#dfe3e8,#2c3138);--panel:light-dark(#f4f6f8,#1b1f24);--ok:light-dark(#1f5fa8,#6aa8ee);--okbg:light-dark(#e6eefa,#1a2a3e);--bad:light-dark(#d11f2f,#ff6b74);--badbg:light-dark(#fde8ea,#3a1a1d);--new:light-dark(#127a46,#5fd49a);--kk:#fee500}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) max(40px,env(safe-area-inset-bottom,20px))}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0}
+.date{color:var(--mut);margin:4px 0 16px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.nums div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.nums b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:13px;color:var(--mut)}
+.nums .a b{color:var(--bad)}
+.grid{display:grid;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}.side{position:sticky;top:12px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:16px;margin:14px 0 6px;display:flex;justify-content:space-between;gap:8px}
+h3 small{color:var(--mut);font-weight:400}
+.p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--line)}
+.p .nm{font-weight:600;flex:1 1 7em}
+.p .nm small{font-weight:400;color:var(--mut);margin-left:4px}
+.p .nm em{font-style:normal;font-size:12px;color:#fff;background:var(--new);border-radius:4px;padding:1px 5px;margin-left:4px}
+.p.abs .nm{color:var(--bad);text-decoration:line-through}
+.p.abs{background:var(--badbg);border-radius:6px;padding-inline:6px}
+#log p{margin:4px 0;font-size:14px}#log .x{color:var(--bad)}#log .o{color:var(--new)}
+.p .why{flex:1 1 100%;display:flex;gap:6px}
+select,input,textarea{font:16px system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+select{padding:8px 4px}
+textarea{width:100%;min-height:70px;resize:vertical}
+button{font:600 14px system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.kk{background:var(--kk);color:#191919;border-color:var(--kk);min-height:48px;font-size:16px;width:100%}
+button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
+.team{border-top:2px solid var(--line);padding-top:10px;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+pre{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font:14px/1.6 system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-height:70vh;overflow:auto;margin:10px 0 0}
+.warn{color:var(--bad);font-size:14px;margin:6px 0 0}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+details summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="ttl">박봉규팀 아침 보고</h1>
+  <p class="date"><input type="date" id="rdate" aria-label="보고 날짜"> <span id="date"></span></p>
+  <div class="nums">
+    <div><b id="nT">0</b><span>총원</span></div>
+    <div class="a"><b id="nA">0</b><span>결근</span></div>
+    <div><b id="nP">0</b><span>출근</span></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <section class="panel" style="border:2px solid var(--ink)">
+        <h2>빠른 입력</h2>
+        <textarea id="cmd" style="min-height:120px" placeholder="휴무 김산 병원&#10;결근 정찬영 독감 노상연 두통&#10;신규 배관 이순신 2조&#10;퇴사 홍길동&#10;이동 김산 2조&#10;리더 1조 김대호&#10;작업 1조 1F A-K 61-69 타공작업"></textarea>
+        <div class="row" style="margin-top:8px"><button class="pri" id="run" style="flex:1;min-height:48px;font-size:16px">적용</button></div>
+        <div id="log"></div>
+        <details style="margin-top:8px"><summary>쓰는 법</summary><div class="hint" style="line-height:1.8">
+        <b>휴무</b> 이름 사유 — 예) 휴무 김산 병원 정찬영 개인사정<br>
+        <b>결근</b> 이름 사유 — 예) 결근 정찬영 독감 김산 몸살<br>
+        <b>복귀</b> 이름 — 결근 취소<br>
+        <b>신규</b> 배관/용접/인부 이름 조 — 예) 신규 용접 아무개 3조<br>
+        &nbsp;&nbsp;또는 줄마다 <b>배관사:이순신</b> <b>용접사:아무개 2조</b> <b>보통인부:홍길도</b><br>
+        <b>퇴사</b> 이름<br>
+        <b>이동</b> 이름 조 — 예) 이동 김산 2조<br>
+        <b>조추가</b> — 조 하나 늘리기<br>
+        <b>직종</b> 이름 배관/용접/인부 — 예) 직종 김산 배관<br>
+        <b>리더</b> 조 이름 — 예) 리더 2조 김형택<br>
+        <b>작업</b> 조 내용 — 예) 작업 1조 1F A-K 61-69 타공작업 (다음 줄도 이어서 들어감)<br>
+        <b>작업 전체</b> 내용 — 금일 작업내용<br>
+        <b>특이</b> 내용 — (3)특이사항<br>
+        조를 안 쓰면 1조로 들어갑니다.</div></details>
+      </section>
+
+      <section class="panel">
+        <details><summary style="font-size:18px">명단에서 직접 체크</summary>
+        <p class="hint">결근 누르면 조에서 빠지고 결근란에 "이름(사유)"로 들어갑니다. 날짜가 바뀌면 결근은 자동 해제.</p>
+        <div id="people"></div></details>
+      </section>
+
+      <section class="panel">
+        <h2>조별 TBM리더 · 작업내용</h2>
+        <div id="teams"></div>
+        <div class="row" style="margin-top:12px"><button class="pri" id="tAdd">조 추가</button><button id="tDel">마지막 조 삭제</button></div>
+        <p class="hint">조를 삭제하면 그 조 인원은 앞 조로 옮겨집니다 (사람은 지워지지 않음).</p>
+        <label style="font-weight:400"><input type="checkbox" id="auto"> 조별 15명 자동 맞춤 (용접·배관·보통인부 포함, 리더는 안 옮김)</label>
+        <label for="overall">■금일 작업내용 (전체)</label>
+        <textarea id="overall"></textarea>
+        <label for="note">(3)특이사항 (매일 비워짐)</label>
+        <textarea id="note" placeholder="없으면 비워두세요"></textarea>
+      </section>
+
+      <section class="panel">
+        <h2>인원 추가</h2>
+        <div class="addrow">
+          <input id="aName" placeholder="이름">
+          <select id="aRole"><option>보통인부</option><option>배관공</option><option>용접공</option></select>
+          <select id="aTeam"></select>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label style="margin:0;font-weight:400"><input type="checkbox" id="aNew" checked> 오늘 신규 입사</label>
+          <button class="pri" id="aBtn">추가</button>
+        </div>
+        <p class="hint" id="aMsg"></p>
+      </section>
+
+      <section class="panel">
+        <h2>초기화</h2>
+        <div class="row">
+          <button id="rsDay">오늘 결근·퇴사·특이사항 초기화</button>
+          <button id="rsAll">처음 명단으로 전체 초기화</button>
+          <button id="rsUndo" hidden>전체 초기화 되돌리기</button>
+        </div>
+        <p class="hint" id="rsMsg">버튼을 두 번 누르면 실행됩니다. 전체 초기화 전 상태는 백업해 둡니다.</p>
+      </section>
+
+      <section class="panel">
+        <details><summary>설정 · 퇴사자 기록</summary>
+          <label for="tName">팀 이름</label>
+          <input id="tName" style="width:100%">
+          <div id="arch"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="side">
+      <section class="panel">
+        <button class="kk" id="copy">카톡용 복사</button>
+        <div id="warn"></div>
+        <pre id="out"></pre>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const ROLES=['배관공','용접공','보통인부'];
+const SP={배관공:'배관사',용접공:'용접사',보통인부:'보통인부'};
+const W='타공작업 및 서포트 배관설치\n화기작업 터치업 도장작업';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const kday=()=>{const [y,mo,da]=(S.rdate||today()).split('-').map(Number);const d=new Date(y,mo-1,da);return `${pad(d.getMonth()+1)}월${pad(d.getDate())}일(${'일월화수목금토'[d.getDay()]})`};
+
+function seed(){
+  let id=0;const P=[];
+  const add=(t,r,ns,x={})=>ns.split(' ').forEach(n=>P.push({id:++id,name:n,role:r,team:t,absent:false,reason:'',isNew:false,left:false,...x}));
+  add(0,'배관공','한상훈 최준화 표창희');add(0,'보통인부','정성남규 손상현 장승호 송정훈 장정자 이지연 김대호');
+  add(1,'배관공','김영민');add(1,'보통인부','김형택 오창민 최유성 정금정 서동건 임진범 한정섭');
+  add(2,'배관공','이준호');add(2,'용접공','박일승 박찬호');add(2,'보통인부','심상철 지용환 김도률 이정민 이현서 황용신 김복희 김명진 김대호97 정욱재 차상우 김병수');
+  [['정찬영','독감'],['김산','몸살'],['노상연','두통'],['전경수','두통']].forEach(([n,r])=>P.push({id:++id,name:n,role:'보통인부',team:2,absent:false,reason:'',isNew:false,left:false}));
+  return{v:1,name:'박봉규팀',date:'2026-12-09',nid:id+1,people:P,archive:[],note:'',
+    overall:'2F A-F 61-69 '+W+'\n\n1F A-K 61-69 '+W,
+    teams:[{leader:'김대호',target:'',work:'1F A-K 61-68 '+W},{leader:'김영민',target:'',work:'2F A-F 61-69 '+W},{leader:'차상우',target:15,work:'2F A-F 61-69 '+W}]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem('morning-report'))}catch(e){}
+if(!S||!Array.isArray(S.people))S=seed();
+const save=()=>{try{localStorage.setItem('morning-report',JSON.stringify(S))}catch(e){}};
+
+if(!S.v||S.v<2){S.people.forEach(p=>{p.absent=false;p.reason=''});S.v=2;save()}
+// 날짜 바뀌면: 결근 해제, 신규 표시 해제, 퇴사자는 기록으로 이동, 특이사항 비움
+if(S.date!==today()){
+  S.people.forEach(p=>{p.absent=false;p.reason='';p.isNew=false});
+  S.people.filter(p=>p.left).forEach(p=>S.archive.push({name:p.name,role:p.role,date:S.date}));
+  S.people=S.people.filter(p=>!p.left);
+  S.note='';S.date=today();S.rdate=today();save();
+}
+
+const active=()=>S.people.filter(p=>!p.left);
+const CAP=15;
+function eff(){
+  const A=active().filter(p=>!p.absent),n=S.teams.length;
+  const T=[...Array(n)].map((_,i)=>A.filter(p=>p.team===i));
+  const isL=(p,i)=>p.name===S.teams[i].leader;
+  const pick=(a,i)=>{for(let k=a.length-1;k>=0;k--)if(a[k].role==='보통인부'&&!isL(a[k],i))return k;for(let k=a.length-1;k>=0;k--)if(!isL(a[k],i))return k;return -1};
+  if(S.auto!==false){
+    for(let i=0;i<n-1;i++)while(T[i].length>CAP){const k=pick(T[i],i);if(k<0)break;T[i+1].push(T[i].splice(k,1)[0])}
+    for(let i=0;i<n-1;i++)while(T[i].length<CAP){let mv=false;for(let j=n-1;j>i;j--){const k=pick(T[j],j);if(k>=0){T[i].push(T[j].splice(k,1)[0]);mv=true;break}}if(!mv)break}
+  }
+  const m={};T.forEach((a,i)=>a.forEach(p=>m[p.id]=i));return{T,m};
+}
+
+const teamOpts=sel=>S.teams.map((t,i)=>`<option value="${i}"${sel===i?' selected':''}>${i+1}조</option>`).join('');
+
+function renderPeople(){
+  let h='';const E=eff();
+  S.teams.forEach((t,i)=>{
+    const m=S.people.filter(p=>p.team===i);
+    const att=E.T[i].length;
+    const tg=+t.target||0;
+    h+=`<h3>${i+1}조 · ${esc(t.leader||'리더 미정')}<small>출근 ${att}명</small></h3>`;
+    ROLES.forEach(r=>m.filter(p=>p.role===r).forEach(p=>{
+      if(p.left){h+=`<div class="p"><span class="nm" style="color:var(--mut)">${esc(p.name)}<small>퇴사 처리됨</small></span><button data-a="unleave" data-id="${p.id}">취소</button></div>`;return}
+      h+=`<div class="p${p.absent?' abs':''}"><span class="nm">${esc(p.name)}<small>${p.role}</small>${p.isNew?'<em>신규</em>':''}${!p.absent&&E.m[p.id]!==undefined&&E.m[p.id]!==p.team?`<em style="background:var(--ok)">오늘 ${E.m[p.id]+1}조</em>`:''}</span>
+      <select data-a="team" data-id="${p.id}" aria-label="조">${teamOpts(p.team)}</select>
+      <button data-a="abs" data-id="${p.id}" class="${p.absent?'on':''}">결근</button>
+      <button data-a="leave" data-id="${p.id}">퇴사</button>
+      ${p.absent?`<div class="why"><input data-a="reason" data-id="${p.id}" value="${esc(p.reason)}" placeholder="결근 사유" style="flex:1">${['휴무','몸살','두통','독감'].map(r=>`<button data-a="why" data-r="${r}" data-id="${p.id}">${r}</button>`).join('')}</div>`:''}</div>`;
+    }));
+  });
+  $('people').innerHTML=h;
+}
+function renderTeams(){
+  $('teams').innerHTML=S.teams.map((t,i)=>{
+    const m=eff().T[i];
+    const opts=['',...m.map(p=>p.name)];
+    if(t.leader&&!opts.includes(t.leader))opts.push(t.leader);
+    return `<div class="team"><label for="ld${i}">${i+1}조 TBM리더</label>
+    <select id="ld${i}" data-i="${i}" data-k="leader">${opts.map(n=>`<option value="${esc(n)}"${n===t.leader?' selected':''}>${esc(n||'선택')}</option>`).join('')}</select>
+    <label for="wk${i}">▶작업내용</label><textarea id="wk${i}" data-i="${i}" data-k="work">${esc(t.work)}</textarea></div>`;
+  }).join('');
+  $('aTeam').innerHTML=teamOpts(0);
+}
+function renderArch(){
+  $('arch').innerHTML='<label>퇴사자 기록</label>'+(S.archive.length?S.archive.map(a=>`<div class="hint">${esc(a.date)} · ${esc(a.name)} (${esc(a.role)})</div>`).join(''):'<p class="hint">없음</p>');
+}
+function build(){
+  const A=active(),abs=A.filter(p=>p.absent),total=A.length,att=total-abs.length;
+  $('nT').textContent=total;$('nA').textContent=abs.length;$('nP').textContent=att;
+  $('date').textContent=kday();
+  const E=eff();
+  const L=[S.name,'',`■일 시 : ${kday()}`,`■총 원 : ${total}명`,`■결 근 : ${abs.length}명`,`■출 근 : ${att}명`,'','■금일 작업내용','• '+S.overall.trim(),''];
+  const warns=[];
+  S.teams.forEach((t,i)=>{
+    const m=E.T[i];
+    if(!t.leader||!m.some(p=>p.name===t.leader))warns.push(`${i+1}조 TBM리더를 다시 선택하세요 (결근이거나 미지정)`);
+    L.push(`${i+1}. TBM리더 ${t.leader} (총 ${m.length}명)`);
+    ROLES.forEach(r=>L.push(`${r}: `+m.filter(p=>p.role===r).map(p=>p.name).join(' ')));
+    L.push('▶작업내용: '+t.work.trim(),'');
+  });
+  const blk=(title,list)=>{L.push(`${title}(${list.length}명)`);ROLES.forEach(r=>L.push(`□${SP[r]}: `+list.filter(p=>p.role===r).map(p=>p.name).join(' ')))};
+  const nw=A.filter(p=>p.isNew),lf=S.people.filter(p=>p.left);
+  L.push('■특이사항');
+  if(nw.length){blk('(1)신규',nw);if(lf.length)blk('   퇴사',lf)}else blk('(1)퇴사',lf);
+  {const n=S.teams.length,last=E.T[n-1].length;if(last>CAP)warns.push(`${n}조가 ${last}명입니다. [조 추가]를 누르면 15명씩 나눠집니다`)}
+  abs.forEach(p=>{if(!p.reason.trim())warns.push(`${p.name} 결근 사유가 비었습니다`)});
+  L.push('(2)결근:'+abs.map(p=>p.reason.trim()?`${p.name}(${p.reason.trim()})`:p.name).join(' '));
+  L.push('(3)특이사항');if(S.note.trim())L.push(S.note.trim());
+  $('out').textContent=L.join('\n');
+  $('warn').innerHTML=warns.map(w=>`<p class="warn">${esc(w)}</p>`).join('');
+}
+function all(){renderPeople();renderTeams();renderArch();build();$('overall').value=S.overall;$('note').value=S.note;$('rdate').value=S.rdate||today();$('auto').checked=S.auto!==false;$('tName').value=S.name;$('ttl').textContent=S.name+' 아침 보고'}
+const find=id=>S.people.find(p=>p.id===+id);
+
+$('people').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const p=find(b.dataset.id);if(!p)return;
+  if(b.dataset.a==='why'){p.reason=b.dataset.r;save();renderPeople();build();return}
+  if(b.dataset.a==='abs'){p.absent=!p.absent;if(!p.absent)p.reason=''}
+  else if(b.dataset.a==='leave'){if(!b.dataset.c){b.dataset.c=1;b.textContent='정말?';b.classList.add('on');setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='퇴사';b.classList.remove('on')}},3000);return}
+    if(p.isNew){S.people=S.people.filter(x=>x!==p)}else{p.left=true;p.absent=false}}
+  else if(b.dataset.a==='unleave'){p.left=false}
+  save();renderPeople();renderTeams();build();
+  if(b.dataset.a==='abs'&&p.absent){const i=document.querySelector(`input[data-id="${p.id}"]`);i&&i.focus()}
+});
+$('people').addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='team'){find(t.dataset.id).team=+t.value;save();renderPeople();renderTeams();build()}});
+$('people').addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='reason'){find(t.dataset.id).reason=t.value;save();build()}});
+$('teams').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){S.teams[+t.dataset.i][t.dataset.k]=t.value;save();build();if(t.dataset.k==='target')renderPeople()}});
+$('teams').addEventListener('change',e=>{if(e.target.dataset.k==='leader')renderPeople()});
+$('auto').onchange=e=>{S.auto=e.target.checked;save();all()};
+$('rdate').onchange=e=>{S.rdate=e.target.value||today();save();build()};
+$('overall').oninput=e=>{S.overall=e.target.value;save();build()};
+$('note').oninput=e=>{S.note=e.target.value;save();build()};
+$('tName').oninput=e=>{S.name=e.target.value;save();build();$('ttl').textContent=S.name+' 아침 보고'};
+$('aBtn').onclick=()=>{
+  const n=$('aName').value.trim();if(!n){$('aMsg').textContent='이름을 입력하세요';return}
+  if(active().some(p=>p.name===n)){$('aMsg').textContent='같은 이름이 있습니다. 구분되게 써주세요 (예: 김대호97)';return}
+  S.people.push({id:S.nid++,name:n,role:$('aRole').value,team:+$('aTeam').value,absent:false,reason:'',isNew:$('aNew').checked,left:false});
+  save();$('aName').value='';$('aMsg').textContent=`${n} 추가됨`;renderPeople();renderTeams();build();
+};
+$('copy').onclick=()=>{
+  const t=$('out').textContent;let ok=false;
+  const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+  try{ok=document.execCommand('copy')}catch(e){}
+  ta.remove();
+  $('copy').textContent=ok?'복사됨 · 카톡에 붙여넣기':'복사 실패 · 아래 글을 길게 눌러 복사';
+  setTimeout(()=>{$('copy').textContent='카톡용 복사'},2500);
+};
+const ROLEW={배관:'배관공',배관공:'배관공',배관사:'배관공',용접:'용접공',용접공:'용접공',용접사:'용접공',인부:'보통인부',보통:'보통인부',보통인부:'보통인부'};
+const KW=['결근','휴무','복귀','출근','신규','퇴사','이동','리더','작업','특이','직종','조추가'];
+const teamNo=t=>{const m=/^(\d+)조?$/.exec(t||'');return m&&+m[1]>=1&&+m[1]<=S.teams.length?+m[1]-1:null};
+const byName=n=>active().find(p=>p.name===n);
+function addNew(tk,log){
+  let role=null,team=null;const names=[];
+  tk.forEach(t=>{if(ROLEW[t])role=ROLEW[t];else if(teamNo(t)!==null)team=teamNo(t);else names.push(t)});
+  if(!role){log.push(['x','직종(배관/용접/인부)이 없음: '+tk.join(' ')]);return}
+  if(!names.length){log.push(['x','이름이 없음: '+tk.join(' ')]);return}
+  if(team===null)team=0;
+  names.forEach(n=>{
+    if(byName(n)){log.push(['x',`${n} 이미 있음 (같은 이름이면 김대호97처럼 구분)`]);return}
+    S.people.push({id:S.nid++,name:n,role,team,absent:false,reason:'',isNew:true,left:false});
+    log.push(['o',`신규 ${n} ${role} ${team+1}조`]);
+  });
+}
+function runCmds(text){
+  const log=[];let cont=null;
+  text.split('\n').forEach(raw=>{
+    const line=raw.replace(/[:：,]/g,' ').trim();
+    if(!line){cont=null;return}
+    let tk=line.split(/\s+/);
+    if(KW.includes(tk[1])&&(teamNo(tk[0])!==null||tk[0]==='전체'))tk=[tk[1],tk[0],...tk.slice(2)];
+    let k=tk[0];
+    if(ROLEW[k]){addNew(tk,log);cont=null;return}
+    if(!KW.includes(k)){if(cont){cont(raw.trim());return}log.push(['x','모르는 줄: '+raw.trim()]);return}
+    cont=null;const r=tk.slice(1);
+    const names=r.filter(byName),miss=r.filter(t=>!byName(t));
+    if(k==='결근'||k==='휴무'){
+      const segs=[];r.forEach(t=>{if(byName(t))segs.push({n:t,w:[]});else if(segs.length)segs[segs.length-1].w.push(t)});
+      if(!segs.length){log.push(['x','이름을 못 찾음: '+raw.trim()]);return}
+      const last=[...segs].reverse().find(x=>x.w.length);
+      segs.forEach(x=>{const p=byName(x.n);p.absent=true;p.reason=x.w.join(' ')||(last?last.w.join(' '):'')||(k==='휴무'?'휴무':'');log.push(['o',`결근 ${p.name}${p.reason?`(${p.reason})`:''}`]);if(k==='휴무'&&!x.w.length&&!last)log.push(['x',`${p.name} 휴무 사유를 적어주세요 (예: 휴무 ${p.name} 병원)`])});
+      if(r[0]&&!byName(r[0]))log.push(['x',`이름을 못 찾음: ${r[0]}`]);
+    }else if(k==='복귀'||k==='출근'){
+      names.forEach(n=>{const p=byName(n);p.absent=false;p.reason='';log.push(['o',`복귀 ${n}`])});
+      miss.forEach(n=>log.push(['x','이름을 못 찾음: '+n]));
+    }else if(k==='신규'){
+      if(r.length)addNew(r,log);else cont=l=>{const t=l.replace(/[:：,]/g,' ').trim().split(/\s+/);addNew(t,log)};
+    }else if(k==='퇴사'){
+      names.forEach(n=>{const p=byName(n);if(p.isNew)S.people=S.people.filter(x=>x!==p);else{p.left=true;p.absent=false}log.push(['o',`퇴사 ${n}`])});
+      miss.forEach(n=>log.push(['x','이름을 못 찾음: '+n]));
+    }else if(k==='이동'){
+      const t=r.map(teamNo).find(x=>x!==null);
+      if(t==null){log.push(['x','몇 조로 갈지 없음: '+raw.trim()]);return}
+      names.forEach(n=>{byName(n).team=t;log.push(['o',`${n} → ${t+1}조`])});
+      miss.filter(x=>teamNo(x)===null).forEach(n=>log.push(['x','이름을 못 찾음: '+n]));
+    }else if(k==='조추가'){
+      S.teams.push({leader:'',work:''});log.push(['o',`${S.teams.length}조 추가됨 (리더·작업내용 입력 필요)`]);
+    }else if(k==='직종'){
+      const ro=r.map(t=>ROLEW[t]).find(Boolean);
+      if(!ro){log.push(['x','예) 직종 김산 배관 / 용접 / 인부']);return}
+      names.forEach(n=>{byName(n).role=ro;log.push(['o',`${n} → ${ro}`])});
+      miss.filter(x=>!ROLEW[x]).forEach(n=>log.push(['x','이름을 못 찾음: '+n]));
+    }else if(k==='리더'){
+      const t=r.map(teamNo).find(x=>x!==null),n=r.find(x=>teamNo(x)===null);
+      if(t==null||!n){log.push(['x','예) 리더 2조 김형택 : '+raw.trim()]);return}
+      S.teams[t].leader=n;log.push(['o',`${t+1}조 TBM리더 ${n}`]);
+      if(!byName(n))log.push(['x',`${n}은 명단에 없는 이름입니다`]);
+    }else if(k==='작업'){
+      const t=r[0]==='전체'?'all':teamNo(r[0]);
+      if(t===null||t===undefined){log.push(['x','예) 작업 1조 내용 / 작업 전체 내용']);return}
+      const body=raw.trim().split(/\s+/).slice(2).join(' ');
+      const set=v=>{if(t==='all')S.overall=v;else S.teams[t].work=v};
+      const get=()=>t==='all'?S.overall:S.teams[t].work;
+      set(body);cont=l=>set(get()+'\n'+l);
+      log.push(['o',(t==='all'?'금일 작업내용':`${t+1}조 작업내용`)+' 변경']);
+    }else if(k==='특이'){
+      S.note=raw.trim().split(/\s+/).slice(1).join(' ');cont=l=>{S.note+='\n'+l};log.push(['o','특이사항 입력']);
+    }
+  });
+  save();all();
+  $('log').innerHTML=log.map(([c,t])=>`<p class="${c}">${c==='o'?'✓':'✗'} ${esc(t)}</p>`).join('');
+  if(!log.some(x=>x[0]==='x'))$('cmd').value='';
+}
+$('run').onclick=()=>runCmds($('cmd').value);
+
+const BK='morning-report-backup';
+const hasBk=()=>{try{return !!localStorage.getItem(BK)}catch(e){return false}};
+function twice(b,label,fn){if(!b.dataset.c){b.dataset.c=1;b.textContent='한 번 더 누르면 실행';b.classList.add('on');setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent=label;b.classList.remove('on')}},3000);return}
+  delete b.dataset.c;b.textContent=label;b.classList.remove('on');fn()}
+$('rsDay').onclick=e=>twice(e.currentTarget,'오늘 결근·퇴사·특이사항 초기화',()=>{
+  S.people.forEach(p=>{p.absent=false;p.reason='';p.left=false});S.note='';save();all();$('rsMsg').textContent='결근·퇴사·특이사항을 비웠습니다.'});
+$('rsAll').onclick=e=>twice(e.currentTarget,'처음 명단으로 전체 초기화',()=>{
+  try{localStorage.setItem(BK,JSON.stringify(S))}catch(x){}
+  S=seed();S.v=2;S.date=today();S.rdate=today();save();all();$('rsUndo').hidden=!hasBk();$('rsMsg').textContent='처음 명단(37명)으로 돌렸습니다. 이전 상태는 백업했어요.'});
+$('rsUndo').onclick=()=>{try{const b=JSON.parse(localStorage.getItem(BK));if(b){S=b;save();localStorage.removeItem(BK);all();$('rsUndo').hidden=true;$('rsMsg').textContent='초기화 전으로 되돌렸습니다.'}}catch(x){}};
+$('rsUndo').hidden=!hasBk();
+
+$('tAdd').onclick=()=>{S.teams.push({leader:'',work:''});save();all();$('ld'+(S.teams.length-1)).scrollIntoView({block:'center'})};
+$('tDel').onclick=e=>{if(S.teams.length<=1)return;twice(e.currentTarget,'마지막 조 삭제',()=>{const n=S.teams.length-1;S.people.forEach(p=>{if(p.team>=n)p.team=n-1});S.teams.pop();save();all()})};
+
+all();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>작업 도구 모음</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f8;--card:#ffffff;--ink:#15181c;--mut:#6b7280;--line:#e5e7eb;--pri:#1f5fa8}
+@media(prefers-color-scheme:dark){:root{--bg:#121417;--card:#1b1f24;--ink:#eef0f3;--mut:#9aa3ae;--line:#2c3138;--pri:#6aa8ee}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;margin:0;padding:24px 16px;display:flex;justify-content:center}
+.wrap{max-width:480px;width:100%}
+h1{font-size:24px;margin:0 0 8px}
+p{color:var(--mut);margin:0 0 24px;font-size:14px}
+.list{display:flex;flex-direction:column;gap:12px}
+a{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:transform 0.1s}
+a:active{transform:scale(0.98)}
+.icon{font-size:28px}
+.tit{font-size:17px;font-weight:700;margin-bottom:2px}
+.desc{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>작업 도구 모음</h1>
+  <p>사파리에서 바로 열고 홈 화면에 추가해서 쓰실 수 있습니다.</p>
+  <div class="list">
+    <a href="/tl.html">
+      <div class="icon">🏷️</div>
+      <div>
+        <div class="tit">없는 티엘 찾기</div>
+        <div class="desc">등록된 번호 중 오늘 미태깅 번호 대조 도구</div>
+      </div>
+    </a>
+    <a href="/report.html">
+      <div class="icon">📋</div>
+      <div>
+        <div class="tit">아침 출근 보고</div>
+        <div class="desc">박봉규팀 일일 출근·조별 현황 자동 작성기</div>
+      </div>
+    </a>
+  </div>
+</div>
+</body>
+</html>
